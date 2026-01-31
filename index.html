@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Kiểm Tra Tương Tác - Tin Học 7</title>
+    <style>
+        :root {
+            --primary-green: #2e7d32;
+            --secondary-yellow: #ffeb3b;
+            --blue-text: #1976d2;
+            --bg-light: #f5f5f5;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* I.A - Giao diện Tiêu đề */
+        .header-container {
+            text-align: center;
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 20px;
+        }
+
+        .main-title {
+            background-color: var(--primary-green);
+            color: var(--secondary-yellow);
+            padding: 15px 25px;
+            border: 5px outset #1b5e20; /* Khung bo viền nổi 3D */
+            border-radius: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            display: inline-block;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            text-transform: uppercase;
+        }
+
+        .author-name {
+            color: var(--blue-text);
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* I.B.1 - Dòng 3: Các nút điều khiển */
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        input[type="text"] {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.2s;
+        }
+
+        .btn:disabled {
+            background-color: #ccc !important;
+            cursor: not-allowed;
+        }
+
+        .btn-login { background-color: #2196f3; color: white; }
+        .btn-start { background-color: #4caf50; color: white; }
+        .btn-submit { background-color: #f44336; color: white; }
+        .btn-redo { background-color: #ff9800; color: white; }
+        .btn-answer { background-color: #9c27b0; color: white; }
+
+        .score-box {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .timer-box {
+            background: #fff3e0;
+            border: 1px solid #ff9800;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            color: #e65100;
+        }
+
+        /* I.B.2 - Không gian hiện câu hỏi */
+        .quiz-container {
+            width: 100%;
+            max-width: 900px;
+            height: 500px;
+            overflow-y: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+            border: 1px solid #ddd;
+            display: none; /* Hiện khi bấm Làm bài */
+        }
+
+        .question-item {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option-item {
+            margin: 8px 0;
+            padding: 5px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .option-item label {
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* Hiệu ứng đáp án */
+        .correct-ans { background-color: #c8e6c9 !important; }
+        .wrong-ans { background-color: #ffcdd2 !important; }
+
+        /* I.B.3 - Dòng cuối */
+        .footer-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            justify-content: center;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        /* CSS for <sub> already handled by browser default but ensured here */
+        sub { vertical-align: sub; font-size: smaller; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- PHẦN I.A: TIÊU ĐỀ -->
+    <div class="header-container">
+        <div class="main-title">Bài Kiểm Tra Tương Tác – ÔN TẬP KIỂM TRA HK2 TIN HỌC – Lớp 7</div>
+        <div class="author-name">Nguyễn Thị Nga</div>
+    </div>
+
+    <!-- PHẦN I.B.1: ĐIỀU KHIỂN -->
+    <div class="controls-row">
+        <div class="input-group">
+            <label>Họ và tên:</label>
+            <input type="text" id="studentName" placeholder="Nhập họ tên...">
+        </div>
+        <div class="input-group">
+            <label>Lớp:</label>
+            <input type="text" id="studentClass" placeholder="7A..." style="width: 80px;">
+        </div>
+        <button class="btn btn-login" id="btnLogin" onclick="login()">Đăng nhập</button>
+        <button class="btn btn-start" id="btnStart" onclick="startQuiz()" disabled>Làm bài</button>
+        <div class="input-group">
+            <span>Điểm tổng:</span>
+            <div class="score-box" id="totalScore">-</div>
+        </div>
+        <div class="timer-box" id="timer">30:00</div>
+    </div>
+
+    <!-- PHẦN I.B.2: KHÔNG GIAN CÂU HỎI -->
+    <div class="quiz-container" id="quizArea">
+        <!-- Câu hỏi sẽ được JS chèn vào đây -->
+    </div>
+
+    <!-- PHẦN I.B.3: NÚT CUỐI -->
+    <div class="footer-controls" id="footerControls" style="display: none;">
+        <button class="btn btn-submit" id="btnSubmit" onclick="submitQuiz()">Nộp bài</button>
+        <button class="btn btn-redo" id="btnRedo" onclick="redoQuiz()">Làm lại bài</button>
+        <button class="btn btn-answer" id="btnShowAnswers" onclick="showAnswers()">Hiện đáp án</button>
+    </div>
+
+    <script>
+        // CẤU HÌNH GOOGLE SHEET
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxSqrSaWGTQJNjdg_7oZnsuaUtsl6WHiTCe5l_sUtESl2GaHiodePrp9e0sdxkwQ6Cz/exec"; // THAY LINK TẠI ĐÂY
+
+        const questions = [
+            { q: "Để định dạng số tiền, sau khi chọn ô/khối ô cần định dạng, em sẽ chọn lệnh nào trong nhóm Number trên dải lệnh Home?", a: ["General", "Currency", "Percentage", "Date"], c: 1 },
+            { q: "Để hiển thị số tiền với kí hiệu tiền tệ Việt Nam (VNĐ), em cần thực hiện các bước nào sau đây trong hộp thoại Format Cells?", a: ["Chọn thẻ Number -> General -> Symbol là VNĐ", "Chọn thẻ Number -> Currency -> Symbol là VNĐ", "Chọn thẻ Number -> Date -> Symbol là VNĐ", "Chọn thẻ Number -> Accounting -> Symbol là VNĐ"], c: 1 },
+            { q: "Định dạng ngày tháng năm có thể giúp em làm gì?", a: ["Thay đổi giá trị của ngày tháng.", "Hiển thị ngày tháng theo nhiều cách khác nhau.", "Chuyển đổi ngày tháng thành số tiền.", "Tính toán ngày tháng tự động."], c: 1 },
+            { q: "Khi em nhập \"10/05/2025\" vào một ô tính, chương trình bảng tính sẽ tự động hiểu đây là loại dữ liệu gì?", a: ["Dữ liệu số.", "Dữ liệu văn bản.", "Dữ liệu ngày tháng.", "Dữ liệu công thức."], c: 2 },
+            { q: "Để định dạng một ô hiển thị \"Thứ Hai, ngày 10 tháng 5 năm 2025\" từ giá trị ngày 10/05/2025, em sẽ chọn kiểu định dạng nào trong hộp thoại Format Cells?", a: ["Short Date", "Long Date", "Time", "Custom"], c: 1 },
+            { q: "Kí hiệu nào thường được dùng để ngăn cách phần nghìn khi định dạng số tiền?", a: ["Dấu phẩy (,)", "Dấu chấm (.)", "Dấu gạch ngang (-)", "Dấu gạch chéo (/)"], c: 0 },
+            { q: "Khi chọn định dạng Currency (Tiền tệ) trong Excel, giá trị nào sau đây sẽ xuất hiện nếu nhập số 1234567 và chọn hiển thị VNĐ, 0 chữ số thập phân?", a: ["1.234.567 VNĐ", "1,234,567 VNĐ", "1234567 VNĐ", "VNĐ 1.234.567"], c: 0 },
+            { q: "Để giảm số lượng chữ số thập phân hiển thị cho một số tiền, em sử dụng nút lệnh nào trên dải lệnh Home?", a: ["Increase Decimal", "Decrease Decimal", "Comma Style", "Percent Style"], c: 1 },
+            { q: "Điều gì sẽ xảy ra nếu em cố gắng định dạng một ô chứa văn bản thành định dạng ngày tháng?", a: ["Văn bản sẽ tự động chuyển thành ngày tháng.", "Văn bản sẽ không thay đổi định dạng.", "Chương trình sẽ báo lỗi.", "Văn bản sẽ được coi là số và hiển thị ngày tháng tương ứng."], c: 1 },
+            { q: "Khi định dạng ngày tháng, việc chọn Region (Vùng) trong hộp thoại Format Cells có ý nghĩa gì?", a: ["Thay đổi múi giờ.", "Thay đổi ngôn ngữ hiển thị của chương trình.", "Cung cấp các kiểu định dạng ngày tháng phù hợp với quy ước của vùng đó.", "Thay đổi định dạng mặc định của máy tính."], c: 2 },
+            { q: "Sổ theo dõi thu chi cá nhân giúp em làm gì?", a: ["Quản lí thời gian biểu học tập.", "Theo dõi các khoản tiền đã chi tiêu và nguồn tiền thu vào.", "Lên kế hoạch du lịch.", "Ghi nhớ các sự kiện quan trọng."], c: 1 },
+            { q: "Các cột thông tin cơ bản nào cần có trong một sổ theo dõi thu chi cá nhân?", a: ["Tên, Địa chỉ, Số điện thoại.", "Ngày, Diễn giải, Thu, Chi, Ghi chú.", "Sản phẩm, Số lượng, Đơn giá.", "Môn học, Điểm số, Xếp loại."], c: 1 },
+            { q: "Để tính toán tổng số tiền đã thu trong sổ theo dõi, em sẽ sử dụng hàm nào?", a: ["AVERAGE", "MAX", "SUM", "MIN"], c: 2 },
+            { q: "Khi lập sổ thu chi, cột \"Diễn giải\" dùng để ghi thông tin gì?", a: ["Số tiền.", "Ngày thực hiện giao dịch.", "Mục đích của khoản thu hoặc chi.", "Tên người giao dịch."], c: 2 },
+            { q: "Lợi ích chính của việc sử dụng chương trình bảng tính để lập sổ thu chi là gì?", a: ["Giúp lưu trữ thông tin không giới hạn.", "Dễ dàng tính toán tổng cộng và xem xét các khoản mục.", "Có thể chia sẻ thông tin dễ dàng với người khác.", "Tự động dự đoán các khoản chi trong tương lai."], c: 1 },
+            { q: "Nếu cột \"Thu\" là từ C5 đến C10 và cột \"Chi\" là từ D5 đến D10, công thức nào đúng để tính số dư cuối kì (Thu - Chi) ở ô E11?", a: ["=SUM(C5:C10) - SUM(D5:D10)", "=C11 - D11", "=TOTAL(C5:C10) - TOTAL(D5:D10)", "=SUM(C5:D10)"], c: 0 },
+            { q: "Để xác định số tiền lớn nhất đã chi trong tháng, em sẽ sử dụng hàm nào trên cột \"Chi\"?", a: ["SUM", "AVERAGE", "MAX", "MIN"], c: 2 },
+            { q: "Sau khi nhập dữ liệu và công thức cho sổ thu chi, em nên làm gì để đảm bảo không mất dữ liệu?", a: ["Chia sẻ cho bạn bè.", "Đóng file ngay lập tức.", "Lưu file lại.", "In ra giấy."], c: 2 },
+            { q: "Để thêm một dòng mới vào giữa bảng thu chi, em thực hiện thao tác nào?", a: ["Chọn một ô, nhấn Delete.", "Chọn một hàng, nháy chuột phải, chọn Insert.", "Chọn một hàng, nháy chuột phải, chọn Clear Contents.", "Kéo chuột xuống dòng cuối cùng."], c: 1 },
+            { q: "Sổ thu chi cá nhân giúp em hiểu rõ hơn về điều gì?", a: ["Khả năng ghi nhớ số liệu của bản thân.", "Cách quản lí và sử dụng tiền hợp lí.", "Nhu cầu của thị trường tiêu dùng.", "Giá cả các mặt hàng trên thị trường."], c: 1 },
+            { q: "Công thức trong chương trình bảng tính bắt đầu bằng kí hiệu nào?", a: ["#", "@", "=", "$"], c: 2 },
+            { q: "Địa chỉ ô C5 có nghĩa là ô nằm ở vị trí nào?", a: ["Hàng C, cột 5.", "Cột C, hàng 5.", "Cột 5, hàng C.", "Hàng 5, cột C."], c: 1 },
+            { q: "Trong công thức, địa chỉ ô B2 được gọi là địa chỉ gì?", a: ["Địa chỉ tuyệt đối.", "Địa chỉ tương đối.", "Địa chỉ hỗn hợp.", "Địa chỉ tham chiếu."], c: 1 },
+            { q: "Để cố định tham chiếu đến cột B nhưng cho phép thay đổi hàng khi sao chép công thức, em sẽ sử dụng địa chỉ nào?", a: ["$B2", "B$2", "$B$2", "B2"], c: 0 },
+            { q: "Kết quả của công thức = (10 + 2) * 5 là bao nhiêu?", a: ["50", "60", "17", "12"], c: 1 },
+            { q: "Phép toán nào có độ ưu tiên cao nhất trong công thức?", a: ["Cộng (+)", "Trừ (-)", "Nhân (*)", "Lũy thừa (^)"], c: 3 },
+            { q: "Khi sao chép công thức =A1+B1 từ ô C1 sang ô C2, công thức ở ô C2 sẽ trở thành gì?", a: ["=A1+B1", "=A2+B2", "=A$1+B$1", "=$A$1+$B$1"], c: 1 },
+            { q: "Để cố định tham chiếu đến ô C3 khi sao chép công thức, em sử dụng địa chỉ nào?", a: ["C3", "$C3", "C$3", "$C$3"], c: 3 },
+            { q: "Nếu ô A1 chứa số 5 và ô B1 chứa số 10, công thức =A1*B1 cho kết quả là bao nhiêu?", a: ["5", "10", "15", "50"], c: 3 },
+            { q: "Lợi ích của việc sử dụng địa chỉ ô trong công thức là gì?", a: ["Giúp công thức ngắn gọn hơn.", "Cho phép tự động cập nhật kết quả khi dữ liệu nguồn thay đổi.", "Ngăn chặn người khác thay đổi dữ liệu.", "Chỉ cho phép tính toán các số nguyên."], c: 1 },
+            { q: "Hàm SUM dùng để làm gì?", a: ["Đếm số ô có chứa số.", "Tính giá trị trung bình.", "Tính tổng các giá trị trong một phạm vi ô.", "Tìm giá trị lớn nhất."], c: 2 },
+            { q: "Cú pháp đúng của hàm AVERAGE là gì?", a: ["=AVERAGE(số1, số2, ...)", "=AVG(số1, số2, ...)", "=AVERAGE[số1, số2, ...]", "AVERAGE(số1, số2, ...)"], c: 0 },
+            { q: "Cho các số 5, 8, 2, 10. Kết quả của hàm MAX(5, 8, 2, 10) là bao nhiêu?", a: ["5", "2", "8", "10"], c: 3 },
+            { q: "Hàm nào được sử dụng để tìm giá trị nhỏ nhất trong một dãy số?", a: ["SUM", "MAX", "MIN", "COUNT"], c: 2 },
+            { q: "Nếu các ô A1, A2, A3 lần lượt chứa 10, 20, 30. Kết quả của hàm AVERAGE(A1:A3) là bao nhiêu?", a: ["10", "20", "30", "60"], c: 1 },
+            { q: "Hàm COUNT dùng để làm gì?", a: ["Đếm số ô chứa văn bản.", "Đếm số ô trống.", "Đếm số ô có chứa số trong một phạm vi.", "Đếm tổng số ô trong một phạm vi."], c: 2 },
+            { q: "Trong Excel, hàm nào giúp tính tổng các giá trị trong một dải ô từ B2 đến B10?", a: ["=SUM(B2-B10)", "=SUM[B2:B10]", "=SUM(B2:B10)", "=TOTAL(B2,B10)"], c: 2 },
+            { q: "Khi sử dụng hàm, các đối số của hàm được đặt trong dấu nào?", a: ["Dấu ngoặc vuông [ ]", "Dấu ngoặc đơn ( )", "Dấu ngoặc nhọn { }", "Dấu ngoặc kép \" \""], c: 1 },
+            { q: "Hàm có sẵn giúp chúng ta làm gì?", a: ["Viết công thức phức tạp hơn.", "Thực hiện các phép tính thông thường một cách nhanh chóng và chính xác.", "Thay đổi giao diện của bảng tính.", "Tự động tìm kiếm dữ liệu trên mạng."], c: 1 },
+            { q: "Nếu các ô C1, C2, C3, C4 lần lượt chứa \"Điểm\", 7, 8, 9. Kết quả của hàm COUNT(C1:C4) là bao nhiêu?", a: ["4", "3", "1", "0"], c: 1 }
+        ];
+
+        let timeLeft = 1800;
+        let timerInterval;
+        let hasSubmitted = false;
+        let isAnswering = false;
+
+        // II.A - Hiển thị <sub> (ví dụ mẫu hỗ trợ cấu trúc)
+        function formatFormula(text) {
+            return text.replace(/([A-Z])(\d+)/g, '$1<sub>$2</sub>');
+        }
+
+        function login() {
+            const name = document.getElementById('studentName').value.trim();
+            const lop = document.getElementById('studentClass').value.trim();
+            
+            if (name === "" || lop === "") {
+                alert("Vui lòng điền đủ Họ và tên và Lớp để làm bài!");
+                return;
+            }
+            
+            document.getElementById('btnStart').disabled = false;
+            document.getElementById('studentName').disabled = true;
+            document.getElementById('studentClass').disabled = true;
+            document.getElementById('btnLogin').disabled = true;
+        }
+
+        function startQuiz() {
+            isAnswering = true;
+            document.getElementById('btnStart').disabled = true;
+            document.getElementById('quizArea').style.display = 'block';
+            document.getElementById('footerControls').style.display = 'flex';
+            
+            renderQuestions();
+            startTimer();
+        }
+
+        function renderQuestions() {
+            const quizArea = document.getElementById('quizArea');
+            quizArea.innerHTML = "";
+            questions.forEach((item, index) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'question-item';
+                qDiv.innerHTML = `
+                    <span class="question-text">Câu ${index + 1}: ${item.q}</span>
+                    <ul class="options-list">
+                        ${item.a.map((opt, i) => `
+                            <li class="option-item" id="q${index}_opt${i}">
+                                <input type="radio" name="q${index}" id="q${index}_i${i}" value="${i}">
+                                <label for="q${index}_i${i}">${String.fromCharCode(65 + i)}. ${opt}</label>
+                            </li>
+                        `).join('')}
+                    </ul>
+                `;
+                quizArea.appendChild(qDiv);
+            });
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitQuiz();
+                    return;
+                }
+                timeLeft--;
+                const mins = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                document.getElementById('timer').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        async function submitQuiz() {
+            if (hasSubmitted) {
+                alert("Bạn đã nộp bài rồi!");
+                return;
+            }
+
+            if (!confirm("Bạn có chắc chắn muốn nộp bài?")) return;
+
+            hasSubmitted = true;
+            clearInterval(timerInterval);
+            document.getElementById('btnSubmit').disabled = true;
+
+            // Tính điểm
+            let correctCount = 0;
+            questions.forEach((item, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                if (selected && parseInt(selected.value) === item.c) {
+                    correctCount++;
+                }
+            });
+
+            const totalCount = questions.length;
+            const score = Math.round((correctCount * 10 / totalCount) * 10) / 10;
+            
+            document.getElementById('totalScore').innerText = score;
+
+            // Gửi dữ liệu lên Google Sheet
+            const data = {
+                hoTen: document.getElementById('studentName').value,
+                lop: document.getElementById('studentClass').value,
+                diem: score,
+                soDung: correctCount,
+                tongSoCau: totalCount
+            };
+
+            try {
+                // Sử dụng fetch với no-cors theo yêu cầu
+                await fetch(WEB_APP_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    cache: "no-cache",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+                alert("Nộp bài thành công! Điểm của bạn đã được lưu.");
+            } catch (error) {
+                console.error("Lỗi khi gửi điểm:", error);
+                alert("Có lỗi xảy ra khi lưu điểm, nhưng kết quả đã được tính.");
+            }
+
+            // Vô hiệu hóa các input sau khi nộp
+            const radios = document.querySelectorAll('input[type="radio"]');
+            radios.forEach(r => r.disabled = true);
+        }
+
+        function redoQuiz() {
+            if (document.getElementById('btnShowAnswers').disabled) {
+                alert("Bạn không thể làm lại bài sau khi đã xem đáp án!");
+                return;
+            }
+
+            hasSubmitted = false;
+            timeLeft = 1800;
+            document.getElementById('totalScore').innerText = "-";
+            document.getElementById('btnSubmit').disabled = false;
+            renderQuestions();
+            startTimer();
+        }
+
+        function showAnswers() {
+            if (!hasSubmitted) {
+                if(!confirm("Bạn chưa nộp bài. Nếu hiện đáp án bạn sẽ không được nộp bài và làm lại nữa. Tiếp tục?")) return;
+                clearInterval(timerInterval);
+                hasSubmitted = true;
+                document.getElementById('btnSubmit').disabled = true;
+            }
+
+            // Vô hiệu hóa nút làm lại theo yêu cầu
+            document.getElementById('btnRedo').disabled = true;
+            document.getElementById('btnShowAnswers').disabled = true;
+
+            questions.forEach((item, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                const correctIdx = item.c;
+                
+                // Tô màu đáp án đúng
+                document.getElementById(`q${index}_opt${correctIdx}`).classList.add('correct-ans');
+
+                // Nếu chọn sai thì tô màu đỏ
+                if (selected && parseInt(selected.value) !== correctIdx) {
+                    document.getElementById(`q${index}_opt${selected.value}`).classList.add('wrong-ans');
+                }
+            });
+            
+            alert("Đã hiển thị đáp án. Bạn không thể làm lại bài nữa.");
+        }
+    </script>
+</body>
+</html>
